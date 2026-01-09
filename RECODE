@@ -1,0 +1,732 @@
+<!DOCTYPE html> 
+<html>
+<head>
+    <title>GDOT Incident Report Formatter</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; border-bottom: 3px solid #007bff; padding-bottom: 10px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px; }
+        .section { border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .required { background-color: #fef2f2; border-color: #fca5a5; }
+        .optional { background-color: #eff6ff; border-color: #93c5fd; }
+        .section h3 { margin: 0 0 10px 0; }
+        .required h3 { color: #b91c1c; }
+        .optional h3 { color: #1d4ed8; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .form-group { margin-bottom: 10px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input, select, textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        small { color: #666; font-size: 11px; }
+        button { padding: 12px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+        .btn-success { background-color: #28a745; color: white; }
+        .btn-primary:hover { background-color: #0056b3; }
+        .btn-secondary:hover { background-color: #545b62; }
+        .btn-success:hover { background-color: #1e7e34; }
+        .error { background-color: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; padding: 10px; border-radius: 4px; margin-bottom: 15px; }
+        .output-box { background-color: white; border: 1px solid #ccc; border-radius: 4px; padding: 10px; margin-top: 10px; }
+        #outputText { width: 100%; height: 200px; font-family: monospace; font-size: 12px; resize: vertical; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GDOT Incident Report Template Formatter</h1>
+        <p>Enter incident details and get properly formatted output for copy/paste</p>
+        
+        <div class="grid">
+            <div>
+                <h2>Incident Details</h2>
+                
+                <!-- Report Type -->
+                <div class="section" style="background-color: #f8f9fa; border-color: #dee2e6;">
+                    <h3 style="color: #495057;">Report Type</h3>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
+                        <div>
+                            <label style="font-weight: normal; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" id="reportTrip" style="width: auto;"> TRIP
+                            </label>
+                        </div>
+                        <div>
+                            <label style="font-weight: normal; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" id="reportInitial" style="width: auto;"> INITIAL
+                            </label>
+                        </div>
+                        <div>
+                            <label style="font-weight: normal; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" id="reportUpdate" style="width: auto;"> UPDATE
+                            </label>
+                            <input type="number" id="updateNumber" placeholder="#" style="width: 60px; margin-top: 5px; padding: 5px;" min="1">
+                        </div>
+                        <div>
+                            <label style="font-weight: normal; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" id="reportFinal" style="width: auto;"> FINAL
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Short Message -->
+                <div class="section" style="background-color: #fff8e1; border-color: #ffc107;">
+                    <h3 style="color: #ff6f00;">Short Message (Required)</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>County *</label>
+                            <input type="text" id="shortCounty" list="countyList" placeholder="Start typing county name..." onchange="copyToMain('shortCounty', 'county')">
+                            <small>Auto-fills County in Required Fields. Start typing to search.</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Event Type *</label>
+                            <select id="shortEventType" onchange="copyToMain('shortEventType', 'eventType')">
+                                <option value="">Select Event Type</option>
+                                <option value="Infrastructure">Infrastructure</option>
+                                <option value="Jumper">Jumper</option>
+                                <option value="Police Activity">Police Activity</option>
+                                <option value="Vehicle Fire">Vehicle Fire</option>
+                                <option value="Structural Fire">Structural Fire</option>
+                                <option value="Brush Fire">Brush Fire</option>
+                                <option value="Crash">Crash</option>
+                                <option value="Stall">Stall</option>
+                                <option value="Debris">Debris</option>
+                                <option value="Medical Emergency">Medical Emergency</option>
+                                <option value="Hazmat Spill">Hazmat Spill</option>
+                                <option value="Road Flooding">Road Flooding</option>
+                                <option value="Icy Conditions">Icy Conditions</option>
+                            </select>
+                            <small>Auto-fills Event Type in Required Fields</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Location *</label>
+                        <input type="text" id="shortLocation" placeholder="e.g., I-75 NB AT HUDSON BRIDGE" onblur="copyLocationToMain()">
+                        <small>Simpler location - no exit needed. Auto-fills Required Fields Location.</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>NAV Number *</label>
+                        <input type="text" id="navNumber" placeholder="7-digit number" maxlength="7">
+                        <small>Must be exactly 7 digits (e.g., 4444444)</small>
+                    </div>
+                </div>
+                
+                <!-- Required Fields -->
+                <div class="section required">
+                    <h3>Required Fields</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>County *</label>
+                            <input type="text" id="county" list="countyList" placeholder="Start typing county name...">
+                        </div>
+                        <div class="form-group">
+                            <label>Event Type *</label>
+                            <select id="eventType">
+                                <option value="">Select Event Type</option>
+                                <option value="Infrastructure">Infrastructure</option>
+                                <option value="Jumper">Jumper</option>
+                                <option value="Police Activity">Police Activity</option>
+                                <option value="Vehicle Fire">Vehicle Fire</option>
+                                <option value="Structural Fire">Structural Fire</option>
+                                <option value="Brush Fire">Brush Fire</option>
+                                <option value="Crash">Crash</option>
+                                <option value="Stall">Stall</option>
+                                <option value="Debris">Debris</option>
+                                <option value="Medical Emergency">Medical Emergency</option>
+                                <option value="Hazmat Spill">Hazmat Spill</option>
+                                <option value="Road Flooding">Road Flooding</option>
+                                <option value="Icy Conditions">Icy Conditions</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Location *</label>
+                        <input type="text" id="location" placeholder="e.g., I-75 SB PAST JONESBORO RD EXIT 238">
+                        <small>Interstates must include (EXIT ##). State Routes must be like "SR 5 AT MM 7 (GATEWAY RD)". Others require (EXIT ##) or (MM ##).</small>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Lanes Blocked *</label>
+                            <input type="number" id="lanesBlocked" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Total Lanes *</label>
+                            <input type="number" id="totalLanes" min="1" max="8">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Lane Position *</label>
+                        <select id="lanePosition">
+                            <option value="">Select Lane Position</option>
+                            <option value="RIGHT">RIGHT</option>
+                            <option value="LEFT">LEFT</option>
+                            <option value="CENTER">CENTER</option>
+                            <option value="OTHER">OTHER</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Agency On Scene/En Route *</label>
+                        <input type="text" id="personnel" placeholder="e.g., GSP 404-555-0123, FIRE DEPT">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>TMC/District *</label>
+                            <input type="text" id="tmcDistrict" placeholder="e.g., TMC ATLANTA">
+                        </div>
+                        <div class="form-group">
+                            <label>Reporter Name *</label>
+                            <input type="text" id="reporterName" placeholder="e.g., JOHN S">
+                            <small>Must include last initial (e.g., JOHN S)</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Estimated Clearance Time *</label>
+                        <input type="text" id="clearanceTime" placeholder="e.g., 1 HOUR, 30 MINUTES">
+                    </div>
+                </div>
+                
+                <!-- Optional Fields -->
+                <div class="section optional">
+                    <h3>Optional Details</h3>
+                    
+                    <div class="form-group">
+                        <label>Vehicle Description</label>
+                        <input type="text" id="vehicleDescription" placeholder="e.g., 1 TT, 2 SEDANS">
+                        <small>TT expands to TRACTOR TRAILER, pluralization automatic</small>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Injuries</label>
+                            <input type="number" id="injuries" min="0" placeholder="0">
+                            <small>Only shows if > 0, pluralization automatic</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Fatalities</label>
+                            <input type="number" id="fatalities" min="0" placeholder="0">
+                            <small>Only shows if > 0, pluralization automatic</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Cargo</label>
+                        <input type="text" id="cargo" placeholder="e.g., 10,000 POUNDS OF METAL, DIESEL FUEL">
+                        <div style="margin-top: 5px;">
+                            <label style="font-weight: normal; display: flex; align-items: center; gap: 5px;">
+                                <input type="checkbox" id="cargoSpilled" style="width: auto;"> Did cargo spill?
+                            </label>
+                        </div>
+                        <small>If checked, adds "SPILLED" to output</small>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 10px;">
+                        <div class="form-group">
+                            <label>Spillage Type</label>
+                            <input type="text" id="spillageType" placeholder="e.g., DIESEL, MOTOR OIL">
+                        </div>
+                        <div class="form-group">
+                            <label>Spillage Amount</label>
+                            <input type="text" id="spillageAmount" placeholder="e.g., 150 GALLONS">
+                        </div>
+                    </div>
+                    <small style="display: block; margin-top: -10px;">Output: "150 GALLONS OF DIESEL SPILLAGE"</small>
+
+                    <div class="form-group">
+                        <label>Structural Damage</label>
+                        <input type="text" id="structuralDamage" placeholder="e.g., BRIDGE DAMAGE, GUARD RAIL">
+                        <small>Shows exactly as typed, leave blank if none</small>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-primary" onclick="generateReport()">Generate Report</button>
+                    <button class="btn-secondary" onclick="clearForm()">Clear Form</button>
+                </div>
+            </div>
+            
+            <div>
+                <h2>Formatted Output</h2>
+                
+                <div style="background-color: #e8f5e9; border: 1px solid #4caf50; padding: 10px; border-radius: 4px; margin-bottom: 15px;">
+                    <h4 style="margin: 0 0 5px 0; color: #2e7d32;">Quick Reference:</h4>
+                    <ul style="margin: 5px 0; padding-left: 20px; font-size: 11px; color: #2e7d32;">
+                        <li>Short Message auto-fills Required Fields</li>
+                        <li>Interstate: needs (EXIT ##)</li>
+                        <li>State Route: "SR 5 AT MM 7 (GATEWAY RD)"</li>
+                        <li>Other roads: (EXIT ##) or (MM ##)</li>
+                        <li>NAV must be 7 digits, Reporter needs last initial</li>
+                    </ul>
+                </div>
+                
+                <div id="errorContainer" style="display: none;"></div>
+                
+                <div id="outputContainer" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3 style="margin: 0;">Copy This Text:</h3>
+                        <button class="btn-success" onclick="copyToClipboard()">📋 Copy to Clipboard</button>
+                    </div>
+                    <div class="output-box">
+                        <textarea id="outputText" readonly></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function expandAbbreviations(text) {
+            if (!text) return '';
+            
+            // TT pluralization
+            text = text.replace(/(\d+)\s*TT\b/gi, function(match, number) {
+                const num = parseInt(number);
+                return num > 1 ? `${num} TRACTOR TRAILERS` : `${num} TRACTOR TRAILER`;
+            });
+            text = text.replace(/\bTT\b/gi, 'TRACTOR TRAILER');
+            
+            // Directional abbreviations
+            text = text.replace(/\bNB\b/gi, 'NORTHBOUND');
+            text = text.replace(/\bSB\b/gi, 'SOUTHBOUND');
+            text = text.replace(/\bEB\b/gi, 'EASTBOUND');
+            text = text.replace(/\bWB\b/gi, 'WESTBOUND');
+            
+            // Street abbreviations
+            text = text.replace(/\bRD\b/gi, 'ROAD');
+            text = text.replace(/\bDR\b/gi, 'DRIVE');
+            text = text.replace(/\bBLVD\b/gi, 'BOULEVARD');
+            text = text.replace(/\bAVE\b/gi, 'AVENUE');
+            text = text.replace(/\bPL\b/gi, 'PLACE');
+            text = text.replace(/\bCIR\b/gi, 'CIRCLE');
+            text = text.replace(/\bTR\b/gi, 'TRAIL');
+            text = text.replace(/\bHWY\b/gi, 'HIGHWAY');
+            text = text.replace(/\bPKWY\b/gi, 'PARKWAY');
+            text = text.replace(/\bST\b/gi, 'STREET');
+            text = text.replace(/\bSR\b/gi, 'STATE ROUTE');
+            text = text.replace(/\bMM\b/gi, 'MILE MARKER');
+            
+            return text;
+        }
+
+        function getValue(id) {
+            return document.getElementById(id).value.trim();
+        }
+
+        function copyToMain(sourceId, targetId) {
+            const sourceValue = document.getElementById(sourceId).value;
+            document.getElementById(targetId).value = sourceValue;
+        }
+
+        // Copy short location exactly, then move to NAV
+        function copyLocationToMain() {
+            const shortLoc = getValue('shortLocation');
+            if (shortLoc) {
+                document.getElementById('location').value = shortLoc;
+                const navField = document.getElementById('navNumber');
+                setTimeout(function() {
+                    navField.focus();
+                }, 100);
+            }
+        }
+
+        function generateReport() {
+            // Get report type
+            const reportTrip = document.getElementById('reportTrip').checked;
+            const reportInitial = document.getElementById('reportInitial').checked;
+            const reportUpdate = document.getElementById('reportUpdate').checked;
+            const reportFinal = document.getElementById('reportFinal').checked;
+            const updateNumber = getValue('updateNumber');
+            
+            // Get short message fields
+            const shortCounty = getValue('shortCounty');
+            const shortEventType = getValue('shortEventType');
+            const shortLocation = getValue('shortLocation');
+            const navNumber = getValue('navNumber');
+            
+            // Get required fields
+            const county = getValue('county');
+            const eventType = getValue('eventType');
+            const location = getValue('location');
+            const lanesBlocked = getValue('lanesBlocked');
+            const totalLanes = getValue('totalLanes');
+            const lanePosition = getValue('lanePosition');
+            const personnel = getValue('personnel');
+            const tmcDistrict = getValue('tmcDistrict');
+            const reporterName = getValue('reporterName');
+            const clearanceTime = getValue('clearanceTime');
+            
+            // Get optional fields
+            const vehicleDescription = getValue('vehicleDescription');
+            const injuries = getValue('injuries');
+            const fatalities = getValue('fatalities');
+            const cargo = getValue('cargo');
+            const cargoSpilled = document.getElementById('cargoSpilled').checked;
+            const spillageType = getValue('spillageType');
+            const spillageAmount = getValue('spillageAmount');
+            const structuralDamage = getValue('structuralDamage');
+
+            // Validation
+            const errors = [];
+            
+            // Required fields
+            const required = [
+                { value: shortCounty, label: 'Short Message County' },
+                { value: shortEventType, label: 'Short Message Event Type' },
+                { value: shortLocation, label: 'Short Message Location' },
+                { value: navNumber, label: 'NAV Number' },
+                { value: county, label: 'County' },
+                { value: eventType, label: 'Event Type' },
+                { value: location, label: 'Location' },
+                { value: lanesBlocked, label: 'Lanes Blocked' },
+                { value: totalLanes, label: 'Total Lanes' },
+                { value: lanePosition, label: 'Lane Position' },
+                { value: personnel, label: 'Agency On Scene/En Route' },
+                { value: tmcDistrict, label: 'TMC/District' },
+                { value: reporterName, label: 'Reporter Name' },
+                { value: clearanceTime, label: 'Estimated Clearance Time' }
+            ];
+
+            required.forEach(({ value, label }) => {
+                if (!value) errors.push(`${label} is required`);
+            });
+
+            // NAV Number validation
+            if (navNumber && !/^\d{7}$/.test(navNumber)) {
+                errors.push('NAV Number must be exactly 7 digits');
+            }
+
+            // Location validation:
+            // - Interstates (I-75, etc) must have (EXIT ##)
+            // - State Routes must be like: SR 5 AT MM 7 (GATEWAY RD)
+            // - Others must include (EXIT ##) or (MM ##) in parentheses
+            if (location) {
+                const isInterstate = /\bI-\d+\b/i.test(location);
+                const isStateRoute = /\b(?:SR|STATE ROUTE)\s*\d+\b/i.test(location);
+
+                if (isInterstate) {
+                    const hasExit = /\(EXIT\s+\d+\)/i.test(location);
+                    if (!hasExit) {
+                        errors.push('Interstate locations must include (EXIT ##) in parentheses, e.g., "I-75 SB PAST JONESBORO RD (EXIT 238)".');
+                    }
+                } else if (isStateRoute) {
+                    const srPattern = /^\s*(?:SR|STATE ROUTE)\s*\d+\s+AT\s+MM\s+\d+\s*\(.+?\)\s*$/i;
+                    if (!srPattern.test(location)) {
+                        errors.push('State Route locations must be formatted like "SR 5 AT MM 7 (GATEWAY RD)" with mile marker first and the street name in parentheses.');
+                    }
+                } else {
+                    const hasExitOrMM = /\((EXIT|MM)\s+\d+\)/i.test(location);
+                    if (!hasExitOrMM) {
+                        errors.push('Required Fields Location must include either (EXIT ##) or (MM ##) in parentheses.');
+                    }
+                }
+            }
+
+            // Reporter name validation
+            if (reporterName) {
+                const hasLastInitial = /\b[A-Z]\s*$/i.test(reporterName);
+                if (!hasLastInitial) {
+                    errors.push('Reporter name must include last name initial (e.g., "JOHN S")');
+                }
+            }
+
+            // Show errors
+            const errorContainer = document.getElementById('errorContainer');
+            if (errors.length > 0) {
+                errorContainer.innerHTML = '<div class="error"><h4 style="margin: 0 0 5px 0;">Validation Issues:</h4><ul style="margin: 0;">' + 
+                    errors.map(e => `<li>${e}</li>`).join('') + '</ul></div>';
+                errorContainer.style.display = 'block';
+                document.getElementById('outputContainer').style.display = 'none';
+                return;
+            }
+            errorContainer.style.display = 'none';
+
+            // Build report type prefix
+            let prefix = '';
+            if (reportTrip) {
+                prefix = 'TRIP: ';
+                if (reportInitial) {
+                    prefix += 'INITIAL: ';
+                } else if (reportUpdate) {
+                    prefix += `UPDATE ${updateNumber || '?'}: `;
+                } else if (reportFinal) {
+                    prefix += 'FINAL: ';
+                }
+            }
+
+            // Generate Short Message
+            const shortMessage = `${prefix}${shortCounty.toUpperCase()}: ${shortEventType.toUpperCase()}: ${expandAbbreviations(shortLocation).toUpperCase()}; ${navNumber}`;
+
+            // Generate Main Report
+            const sections = [];
+            
+            // 1. County: Event: Location
+            sections.push(`${prefix}${county.toUpperCase()} COUNTY: ${eventType.toUpperCase()}: ${expandAbbreviations(location).toUpperCase()}`);
+
+            // 2. Lanes with position
+            let lanesText;
+            if (lanePosition === 'OTHER') {
+                lanesText = `${lanesBlocked} OF ${totalLanes} LANES BLOCKED`;
+            } else {
+                lanesText = `${lanesBlocked} OF ${totalLanes} ${lanePosition} LANES BLOCKED`;
+            }
+            sections.push(lanesText);
+
+            // 3. Vehicles
+            if (vehicleDescription) {
+                sections.push(`${expandAbbreviations(vehicleDescription).toUpperCase()} INVOLVED`);
+            }
+
+            // 4. Injuries/Fatalities with pluralization
+            const injuriesNum = parseInt(injuries) || 0;
+            const fatalitiesNum = parseInt(fatalities) || 0;
+            if (injuriesNum > 0 || fatalitiesNum > 0) {
+                let casualty = '';
+                if (injuriesNum > 0 && fatalitiesNum > 0) {
+                    const injuryText = injuriesNum === 1 ? 'INJURY' : 'INJURIES';
+                    const fatalityText = fatalitiesNum === 1 ? 'FATALITY' : 'FATALITIES';
+                    casualty = `${injuriesNum} ${injuryText}, ${fatalitiesNum} ${fatalityText}`;
+                } else if (fatalitiesNum > 0) {
+                    const fatalityText = fatalitiesNum === 1 ? 'FATALITY' : 'FATALITIES';
+                    casualty = `${fatalitiesNum} ${fatalityText}`;
+                } else if (injuriesNum > 0) {
+                    const injuryText = injuriesNum === 1 ? 'INJURY' : 'INJURIES';
+                    casualty = `${injuriesNum} ${injuryText}`;
+                }
+                if (casualty) sections.push(casualty);
+            }
+
+            // 5. Cargo
+            if (cargo) {
+                const cargoText = expandAbbreviations(cargo).toUpperCase();
+                if (cargoSpilled) {
+                    sections.push(`${cargoText} SPILLED`);
+                } else {
+                    sections.push(cargoText);
+                }
+            }
+
+            // 6. Spillage
+            if (spillageType && spillageType.toLowerCase() !== 'none') {
+                const spillageTypePart = expandAbbreviations(spillageType).toUpperCase();
+                if (spillageAmount) {
+                    sections.push(`${spillageAmount.toUpperCase()} OF ${spillageTypePart} SPILLAGE`);
+                } else {
+                    sections.push(`${spillageTypePart} SPILLAGE`);
+                }
+            }
+
+            // 7. Structural Damage
+            if (structuralDamage && structuralDamage.trim() && structuralDamage.toLowerCase() !== 'none') {
+                sections.push(expandAbbreviations(structuralDamage).toUpperCase());
+            }
+
+            // 8. Agency
+            sections.push(expandAbbreviations(personnel).toUpperCase());
+
+            // 9. Clearance Time
+            sections.push(`ESTIMATED TIME OF CLEARANCE IS ${expandAbbreviations(clearanceTime).toUpperCase()}`);
+
+            // 10. Reporter
+            const mainReport = sections.join('; ') + '. ' + expandAbbreviations(`${tmcDistrict}/${reporterName}`).toUpperCase();
+            
+            // Combine short message and main report
+            const output = shortMessage + '\n\n' + mainReport;
+            
+            document.getElementById('outputText').value = output;
+            document.getElementById('outputContainer').style.display = 'block';
+        }
+
+        function copyToClipboard() {
+            const outputText = document.getElementById('outputText');
+            outputText.select();
+            outputText.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            alert('Copied to clipboard!');
+        }
+
+        function clearForm() {
+            document.querySelectorAll('input, select, textarea').forEach(function(el) {
+                if (el.type === 'checkbox') {
+                    el.checked = false;
+                } else {
+                    el.value = '';
+                }
+            });
+            document.getElementById('errorContainer').style.display = 'none';
+            document.getElementById('outputContainer').style.display = 'none';
+        }
+    </script>
+
+    <!-- Georgia Counties Datalist (All 159) -->
+    <datalist id="countyList">
+        <option value="Appling">
+        <option value="Atkinson">
+        <option value="Bacon">
+        <option value="Baker">
+        <option value="Baldwin">
+        <option value="Banks">
+        <option value="Barrow">
+        <option value="Bartow">
+        <option value="Ben Hill">
+        <option value="Berrien">
+        <option value="Bibb">
+        <option value="Bleckley">
+        <option value="Brantley">
+        <option value="Brooks">
+        <option value="Bryan">
+        <option value="Bulloch">
+        <option value="Burke">
+        <option value="Butts">
+        <option value="Calhoun">
+        <option value="Camden">
+        <option value="Candler">
+        <option value="Carroll">
+        <option value="Catoosa">
+        <option value="Charlton">
+        <option value="Chatham">
+        <option value="Chattahoochee">
+        <option value="Chattooga">
+        <option value="Cherokee">
+        <option value="Clarke">
+        <option value="Clay">
+        <option value="Clayton">
+        <option value="Clinch">
+        <option value="Cobb">
+        <option value="Coffee">
+        <option value="Colquitt">
+        <option value="Columbia">
+        <option value="Cook">
+        <option value="Coweta">
+        <option value="Crawford">
+        <option value="Crisp">
+        <option value="Dade">
+        <option value="Dawson">
+        <option value="Decatur">
+        <option value="DeKalb">
+        <option value="Dodge">
+        <option value="Dooly">
+        <option value="Dougherty">
+        <option value="Douglas">
+        <option value="Early">
+        <option value="Echols">
+        <option value="Effingham">
+        <option value="Elbert">
+        <option value="Emanuel">
+        <option value="Evans">
+        <option value="Fannin">
+        <option value="Fayette">
+        <option value="Floyd">
+        <option value="Forsyth">
+        <option value="Franklin">
+        <option value="Fulton">
+        <option value="Gilmer">
+        <option value="Glascock">
+        <option value="Glynn">
+        <option value="Gordon">
+        <option value="Grady">
+        <option value="Greene">
+        <option value="Gwinnett">
+        <option value="Habersham">
+        <option value="Hall">
+        <option value="Hancock">
+        <option value="Haralson">
+        <option value="Harris">
+        <option value="Hart">
+        <option value="Heard">
+        <option value="Henry">
+        <option value="Houston">
+        <option value="Irwin">
+        <option value="Jackson">
+        <option value="Jasper">
+        <option value="Jeff Davis">
+        <option value="Jefferson">
+        <option value="Jenkins">
+        <option value="Johnson">
+        <option value="Jones">
+        <option value="Lamar">
+        <option value="Lanier">
+        <option value="Laurens">
+        <option value="Lee">
+        <option value="Liberty">
+        <option value="Lincoln">
+        <option value="Long">
+        <option value="Lowndes">
+        <option value="Lumpkin">
+        <option value="Macon">
+        <option value="Madison">
+        <option value="Marion">
+        <option value="McDuffie">
+        <option value="McIntosh">
+        <option value="Meriwether">
+        <option value="Miller">
+        <option value="Mitchell">
+        <option value="Monroe">
+        <option value="Montgomery">
+        <option value="Morgan">
+        <option value="Murray">
+        <option value="Muscogee">
+        <option value="Newton">
+        <option value="Oconee">
+        <option value="Oglethorpe">
+        <option value="Paulding">
+        <option value="Peach">
+        <option value="Pickens">
+        <option value="Pierce">
+        <option value="Pike">
+        <option value="Polk">
+        <option value="Pulaski">
+        <option value="Putnam">
+        <option value="Quitman">
+        <option value="Rabun">
+        <option value="Randolph">
+        <option value="Richmond">
+        <option value="Rockdale">
+        <option value="Schley">
+        <option value="Screven">
+        <option value="Seminole">
+        <option value="Spalding">
+        <option value="Stephens">
+        <option value="Stewart">
+        <option value="Sumter">
+        <option value="Talbot">
+        <option value="Taliaferro">
+        <option value="Tattnall">
+        <option value="Taylor">
+        <option value="Telfair">
+        <option value="Terrell">
+        <option value="Thomas">
+        <option value="Tift">
+        <option value="Toombs">
+        <option value="Towns">
+        <option value="Treutlen">
+        <option value="Troup">
+        <option value="Turner">
+        <option value="Twiggs">
+        <option value="Union">
+        <option value="Upson">
+        <option value="Walker">
+        <option value="Walton">
+        <option value="Ware">
+        <option value="Warren">
+        <option value="Washington">
+        <option value="Wayne">
+        <option value="Webster">
+        <option value="Wheeler">
+        <option value="White">
+        <option value="Whitfield">
+        <option value="Wilcox">
+        <option value="Wilkes">
+        <option value="Wilkinson">
+        <option value="Worth">
+    </datalist>
+
+</body>
+</html>
+
